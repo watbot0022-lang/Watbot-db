@@ -103,3 +103,6 @@ table.t tr.band td { background: #f0f0f0; }
 .pp5doc table.t.shrunk td.nm { line-height: 1; }
 /* บันทึกรายวันแนวตั้ง: ช่องวันที่แคบ (~4 มม. × 23 วัน) — ตัวเลขวันที่/เครื่องหมายเล็กกว่าส่วนอื่นให้พอดีช่อง */
 .pp5doc table.t.daily .dd { font-size: .75em; padding: 0; }
+/* ปพ.5: ชื่ออยู่บรรทัดเดียว ชื่อยาวสคริปต์ย่อฟอนต์เฉพาะชื่อนั้น · ย่อสุดแล้วยังไม่พอจึงขึ้นบรรทัดใหม่ (nm-wrap) */
+.pp5doc table.t td.nm { white-space: nowrap; overflow: hidden; }
+.pp5doc table.t td.nm.nm-wrap { white-space: normal; overflow: visible; }

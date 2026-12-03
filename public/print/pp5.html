@@ -235,7 +235,7 @@ function book(d) {
   const termCell = (t) => !t || !t.complete ? "–" : fmt(t.total) + (gradingMode(c.grading_mode) === "term" && t.grade != null ? ` (${gradeOut(t.grade)})` : "");
   const yearSummary = `<section class="sheet">${mark}
     ${head("สรุปผลการเรียนรายวิชา")}
-    <table class="t small fit${dense(false)}">
+    <table class="t small fit${dense(false)}" style="table-layout:fixed;width:100%">
       <thead><tr><th style="width:10mm">เลขที่</th><th>ชื่อ–สกุล</th><th style="width:16mm">ภาค ${td(1)}</th><th style="width:16mm">ภาค ${td(2)}</th><th style="width:16mm">รวม</th>
         <th style="width:14mm">ผลการ<br>เรียน</th><th style="width:14mm">แก้ไข</th><th style="width:20mm">สถานะ</th></tr>
         <tr><th></th><th class="r">คะแนนเต็ม</th><th>${td(termFull(c.grading_mode))}</th><th>${td(termFull(c.grading_mode))}</th><th>${td(100)}</th><th>${td("0–4")}</th><th>${td("0–4")}</th><th></th></tr></thead>
@@ -256,7 +256,8 @@ function book(d) {
     const g = ASSESSMENT_GROUPS.find((x) => x.key === key);
     return `<section class="sheet">${mark}
       ${head(g.title)}
-      <table class="t small fit${dense(false)}">
+      <table class="t small fit${dense(false)}" style="table-layout:fixed;width:100%">
+        <colgroup><col style="width:10mm"><col style="width:16mm"><col>${'<col style="width:9mm">'.repeat(g.items.length)}<col style="width:22mm"></colgroup>
         <thead><tr><th rowspan="2" style="width:10mm">เลขที่</th><th rowspan="2" style="width:16mm">เลข<br>ประจำตัว</th><th rowspan="2">ชื่อ–สกุล</th><th colspan="${g.items.length}">${key === "trait" ? "คุณลักษณะอันพึงประสงค์ข้อที่" : "ตัวชี้วัดข้อที่"}</th><th rowspan="2" style="width:22mm">สรุปผล</th></tr>
           <tr>${g.items.map((_, i) => `<th style="width:9mm">${td(i + 1)}</th>`).join("")}</tr></thead>
         <tbody>${d.students.map((x) => {
@@ -365,6 +366,21 @@ document.getElementById("doc").innerHTML = books.map(book).join("");
 // ทีละ 0.25pt จนพอดี (ต่ำสุด 9pt) — ห้องเล็กไม่ถูกแตะ · ถ้ายังไม่พอ ตารางจะต่อหน้าถัดไปพร้อมหัวตารางซ้ำ
 await document.fonts?.ready;
 const MM = 96 / 25.4;
+// ชื่อยาว: ย่อฟอนต์เฉพาะชื่อนั้นให้อยู่บรรทัดเดียว (คำนวณจากสัดส่วนความกว้าง แล้วปรับทีละ 0.25pt ต่ำสุด 8pt)
+// ถ้าย่อถึง 8pt แล้วยังไม่พอ ให้ขึ้นบรรทัดใหม่แทน — ชื่อในเอกสารทางการต้องครบ ห้ามตัด
+function fitNames(root) {
+  for (const cell of root.querySelectorAll("td.nm")) {
+    cell.style.fontSize = ""; cell.classList.remove("nm-wrap");
+    const over = () => cell.scrollWidth > cell.clientWidth + 0.5;
+    if (!over()) continue;
+    const base = parseFloat(getComputedStyle(cell).fontSize) * 0.75;
+    let pt = Math.max(8, Math.floor(base * cell.clientWidth / cell.scrollWidth * 4) / 4);
+    cell.style.fontSize = `${pt}pt`;
+    while (over() && pt > 8) { pt -= 0.25; cell.style.fontSize = `${pt}pt`; }
+    if (over()) { cell.style.fontSize = ""; cell.classList.add("nm-wrap"); }
+  }
+}
+fitNames(document);
 for (const sheet of document.querySelectorAll(".sheet")) {
   const table = sheet.querySelector("table.t.fit");
   if (!table) continue;
@@ -384,6 +400,7 @@ for (const sheet of document.querySelectorAll(".sheet")) {
     table.style.fontSize = `${pt}pt`;
     table.style.lineHeight = "1";
     table.classList.add("shrunk"); // ห้องใหญ่: ลดช่องว่างในเซลล์ด้วย
+    fitNames(table);
     if (note) { note.style.fontSize = `${Math.min(11, pt)}pt`; note.style.marginTop = "1mm"; }
   }
 }
