@@ -150,7 +150,7 @@ function book(d) {
     ${tr.none || rw.none ? `<div class="note" style="margin-top:1mm">ยังประเมินไม่ครบ: คุณลักษณะฯ ${td(tr.none || 0)} คน · อ่าน คิด วิเคราะห์ และเขียน ${td(rw.none || 0)} คน</div>` : ""}`}
     <div class="center" style="margin-top:3mm"><b>การอนุมัติผลการพัฒนาคุณภาพผู้เรียน</b></div>
     <div class="grid2">
-      <div>${signLine("ครูผู้สอน", teacherNames[0])}</div><div>${signLine("หัวหน้ากลุ่มสาระการเรียนรู้", "")}</div>
+      <div>${signLine("ครูผู้สอน", teacherNames[0])}</div><div>${signLine("หัวหน้ากลุ่มสาระการเรียนรู้", (s.area_head_names || {})[c.learning_area] || "")}</div>
       <div>${signLine("หัวหน้างานวัดผลและประเมินผล", s.measurement_head_name)}</div><div>${signLine("หัวหน้าฝ่ายวิชาการ", s.academic_head_name)}</div>
     </div>
     <div class="grid2" style="margin-top:2mm">

@@ -783,7 +783,7 @@ async function showBankGroup(g) {
 
 // ---------- เกณฑ์และผู้ลงนาม ----------
 async function renderSettings() {
-  const { settings: s } = await api(`/api/admin/settings?${yq}`);
+  const [{ settings: s }, { learning_areas }] = await Promise.all([api(`/api/admin/settings?${yq}`), api(`/api/admin/subjects?${yq}`)]);
   view.innerHTML = `<form class="panel" id="setForm">
     <div class="panel-head"><h2>เกณฑ์การวัดผล ปีการศึกษา ${me.year.year_be}</h2></div>
     <div class="form-grid">
@@ -811,6 +811,11 @@ async function renderSettings() {
       <label class="field">หัวหน้างานวิชาการ<input name="academic_head_name" value="${esc(s.academic_head_name)}" maxlength="120"></label>
       <label class="field">หัวหน้างานวัดผล<input name="measurement_head_name" value="${esc(s.measurement_head_name)}" maxlength="120"></label>
     </div>
+    <h2 style="margin-top:24px">หัวหน้ากลุ่มสาระการเรียนรู้</h2>
+    <p class="muted small">ชื่อแสดงในช่องลงชื่อหัวหน้ากลุ่มสาระการเรียนรู้บน ปพ.5 ตามกลุ่มสาระของรายวิชา</p>
+    <div class="form-grid">
+      ${(learning_areas || []).map((a) => `<label class="field">${esc(a)}<input data-area-head="${esc(a)}" value="${esc((s.area_head_names || {})[a] || "")}" maxlength="120"></label>`).join("")}
+    </div>
     <div class="actions" style="margin-top:16px"><button class="btn primary">บันทึก</button></div></form>`;
   document.getElementById("addDeputy").onclick = (ev) => {
     const box = document.getElementById("deputyBox"), n = box.querySelectorAll("[data-deputy]").length;
@@ -823,6 +828,7 @@ async function renderSettings() {
     const d = Object.fromEntries(new FormData(e.target));
     d.entry_open = !!d.entry_open;
     d.deputy_director_names = [...e.target.querySelectorAll("[data-deputy]")].map((x) => x.value.trim()).filter(Boolean);
+    d.area_head_names = Object.fromEntries([...e.target.querySelectorAll("[data-area-head]")].map((x) => [x.dataset.areaHead, x.value.trim()]));
     try { await api(`/api/admin/settings?${yq}`, { method: "PUT", body: d }); toast("บันทึกแล้ว"); }
     catch (err) {
       // เปลี่ยนเกณฑ์ผ่าน/เวลาเรียนหลังมีรายวิชาส่งผลแล้ว → ยืนยันก่อน

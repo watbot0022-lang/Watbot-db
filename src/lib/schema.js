@@ -350,6 +350,7 @@ export const ADDED_COLUMNS = [
   ["gr_courses", "returned_at", "TEXT"],
   ["gr_courses", "returned_by", "INTEGER"],
   ["gr_settings", "school_address", "TEXT"],
+  ["gr_settings", "area_head_names", "TEXT"], // JSON {"ภาษาไทย": "ชื่อหัวหน้ากลุ่มสาระ"} แสดงบน ปพ.5
   // gr-8: ครู → ฝ่ายวัดผลตรวจ → ผู้บริหารอนุมัติ
   ["gr_courses", "reviewed_at", "TEXT"],
   ["gr_courses", "reviewed_by", "INTEGER"], // บรรทัดที่อยู่บนปก ปพ.5 เช่น อำเภอแก่งกระจาน จังหวัดเพชรบุรี
