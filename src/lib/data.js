@@ -8,7 +8,7 @@ export const DEFAULT_SETTINGS = {
   school_name: "โรงเรียนวัดโบสถ์ (ราษฎร์รังสฤษฏ์)", school_area: "สำนักงานเขตพื้นที่การศึกษาประถมศึกษาอ่างทอง", director_name: "", academic_head_name: "",
   measurement_head_name: "", entry_open: 1, roster_order: "gender",
   indicator_pass_pct_t2: null, deputy_director_name: "", affiliation: "สำนักงานคณะกรรมการการศึกษาขั้นพื้นฐาน",
-  pilot_rooms: null, school_address: "", area_head_names: null,
+  pilot_rooms: null, school_address: "",
 };
 
 export async function listYears(env) {
@@ -37,16 +37,7 @@ export async function getSettings(env, yearId) {
   for (const [k, v] of Object.entries(row || {})) if (v != null || !(k in DEFAULT_SETTINGS)) out[k] = v;
   if (!out.affiliation) out.affiliation = DEFAULT_SETTINGS.affiliation;
   out.pilot_rooms = parsePilotRooms(out.pilot_rooms);
-  out.area_head_names = parseAreaHeads(out.area_head_names);
   return out;
-}
-
-// หัวหน้ากลุ่มสาระการเรียนรู้: {"ภาษาไทย": "ชื่อ"} (เก็บเป็น JSON) — ค่าเสีย/ว่าง = {}
-export function parseAreaHeads(v) {
-  let o = v;
-  if (typeof v === "string") { try { o = JSON.parse(v); } catch { o = null; } }
-  if (!o || typeof o !== "object" || Array.isArray(o)) return {};
-  return Object.fromEntries(Object.entries(o).filter(([k, n]) => typeof n === "string" && n.trim()).map(([k, n]) => [k, n.trim()]));
 }
 
 // ห้องนำร่อง: ["ป.4/2"] หรือ null (= เปิดใช้ทุกห้อง)

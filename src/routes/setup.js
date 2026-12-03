@@ -95,7 +95,7 @@ export async function handleSetup(request, env, user, parts, method) {
     if (prev) {
       const s = await getSettings(env, prev.id);
       const keep = ["collect_ratio", "indicator_pass_pct", "indicator_pass_pct_t2", "attendance_pass_pct", "school_name", "school_area", "affiliation", "school_address",
-        "director_name", "deputy_director_name", "academic_head_name", "measurement_head_name", "area_head_names", "roster_order"];
+        "director_name", "deputy_director_name", "academic_head_name", "measurement_head_name", "roster_order"];
       const vals = Object.fromEntries(keep.filter((k) => s[k] != null && s[k] !== DEFAULT_SETTINGS[k]).map((k) => [k, s[k]]));
       if (Object.keys(vals).length) await upsertSettings(env, id, vals, user);
     }
