@@ -93,9 +93,8 @@ function book(d) {
   const assessPct = (o) => ["3", "2", "1", "0"].map((k) => `<td class="c">${pctOf(o[k], active.length)}</td>`).join("");
   const teacherNames = c.teachers.map((t) => t.full_name);
   const signLine = (role, name) => `<div class="sign-row"><span>ลงชื่อ</span><span class="fill"></span><span>${role}</span></div>${name ? `<div class="sign-name">(${esc(name)})</div>` : '<div class="sign-name">(................................................)</div>'}`;
-  const decision = (role, name, dt) => `<div class="box">
-      <div class="checks"><span>☐ อนุมัติ</span><span>☐ ไม่อนุมัติ/ให้นำไปปรับปรุงแก้ไข</span></div>
-      ${signLine(role, name)}<div class="sign-name">${dt || "........../........../.........."}</div></div>`;
+  // ปก: ลงชื่อ…… / (ชื่อ) / ตำแหน่ง เรียงกึ่งกลาง (role เป็น HTML ที่ escape แล้ว)
+  const signBlock = (role, name) => `<div class="sign-row"><span>ลงชื่อ</span><span class="fill"></span></div><div class="sign-name">(${name ? esc(name) : "................................................"})</div><div class="sign-role">${role}</div>`;
   // ปกเล่มภาคเรียนที่ 1: สรุปคะแนนภาค 1 (เต็ม 50) แทนการกระจายผลการเรียน ซึ่งออกเมื่อครบ 2 ภาค
   const t1Ids = new Set(d.items.filter((i) => i.term_number === 1 && i.kind === "indicator").map((i) => i.id));
   const t1 = active.map((x) => ({ x, t: d.computed[x.id].term_scores?.[1], failed: d.computed[x.id].failed_indicators.filter((id) => t1Ids.has(id)).length }));
@@ -148,17 +147,13 @@ function book(d) {
       <tr><td class="c">คิดเป็นร้อยละ</td>${assessPct(tr)}${assessPct(rw)}</tr>
     </table>
     ${tr.none || rw.none ? `<div class="note" style="margin-top:1mm">ยังประเมินไม่ครบ: คุณลักษณะฯ ${td(tr.none || 0)} คน · อ่าน คิด วิเคราะห์ และเขียน ${td(rw.none || 0)} คน</div>` : ""}`}
-    <div class="center" style="margin-top:3mm"><b>การอนุมัติผลการพัฒนาคุณภาพผู้เรียน</b></div>
-    <div class="grid2">
-      <div>${signLine("ครูผู้สอน", teacherNames[0])}</div><div>${signLine("หัวหน้ากลุ่มสาระการเรียนรู้", (s.area_head_names || {})[c.learning_area] || "")}</div>
-      <div>${signLine("หัวหน้างานวัดผลและประเมินผล", s.measurement_head_name)}</div><div>${signLine("หัวหน้าฝ่ายวิชาการ", s.academic_head_name)}</div>
+    <div class="center approve-head"><b>การอนุมัติผลการพัฒนาคุณภาพผู้เรียน</b></div>
+    <div class="grid2 approve">
+      <div>${signBlock("ครูผู้สอน", teacherNames[0])}</div><div>${signBlock("หัวหน้าฝ่ายวิชาการ", s.academic_head_name)}</div>
     </div>
-    <div class="grid2" style="margin-top:2mm">
-      <div><b>เรียนเพื่อเสนอโปรดพิจารณา</b>${(() => { const ds = String(s.deputy_director_name || "").split("\n").filter(Boolean);
-        if (ds.length <= 1) return decision("รองผู้อำนวยการสถานศึกษา", ds[0] || "");
-        return `<div class="box"><div class="checks"><span>☐ อนุมัติ</span><span>☐ ไม่อนุมัติ/ให้นำไปปรับปรุงแก้ไข</span></div>${ds.map((n) => signLine("รองผู้อำนวยการสถานศึกษา", n)).join("")}<div class="sign-name">........../........../..........</div></div>`; })()}</div>
-      <div><b>การพิจารณา/สั่งการ</b>${decision(directorTitleHtml(s.school_name), s.director_name)}</div>
-    </div>
+    <div class="approve-director"><b>การพิจารณา/สั่งการ</b><div class="box">
+      <div class="checks"><span>☐ อนุมัติ</span><span>☐ ไม่อนุมัติ/ให้นำไปปรับปรุงแก้ไข</span></div>
+      ${signBlock(directorTitleHtml(s.school_name), s.director_name)}<div class="sign-role">........../........../..........</div></div></div>
     ${TERM === 1 ? `<div class="sys-note">เล่มภาคเรียนที่ ${td(1)} — ผลการเรียน (เกรด) การส่งผลและการอนุมัติผลทั้งปีอยู่ในเล่มภาคเรียนที่ ${td(2)}</div>`
       : c.status === "approved" ? `<div class="sys-note">อนุมัติในระบบ${c.approved_by_name ? ` โดย ${esc(c.approved_by_name)}` : ""} เมื่อ ${esc(thaiDateUtc(c.approved_at))}</div>`
       : c.status === "reviewed" ? `<div class="sys-note">ฝ่ายวัดผลตรวจแล้ว${c.reviewed_by_name ? ` (${esc(c.reviewed_by_name)})` : ""} รอผู้บริหารอนุมัติ</div>`

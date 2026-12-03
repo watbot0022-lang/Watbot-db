@@ -77,6 +77,14 @@ table.t.fit { width: auto; max-width: 100%; margin-left: auto; margin-right: aut
 .sign-name { text-align: center; }
 .box { border: 1px solid #000; padding: 1mm 3mm 2mm; }
 .checks { display: flex; gap: 8mm; font-size: 14pt; }
+/* ปก ปพ.5: ลงนาม 3 คน — ครูผู้สอน · หัวหน้าฝ่ายวิชาการ (แถวเดียวกัน) · ผอ. กล่องกลางหน้า */
+.pp5 .approve-head { margin-top: 5mm; font-size: 15pt; }
+.pp5 .grid2.approve { gap: 1mm 16mm; margin-top: 2mm; padding: 0 4mm; }
+.pp5 .approve .sign-row, .pp5 .approve-director .sign-row { margin-top: 7mm; }
+.pp5 .sign-role { text-align: center; }
+.pp5 .approve-director { width: 112mm; margin: 4mm auto 0; font-size: 14pt; }
+.pp5 .approve-director .box { padding: 2mm 8mm 3mm; margin-top: 1mm; }
+.pp5 .approve-director .checks { justify-content: center; }
 .sys-note { margin-top: 2mm; font-size: 11pt; color: #444; text-align: right; }
 /* ชื่อในเอกสารทางการต้องครบ ห้ามตัด — ชื่อยาวให้ขึ้นบรรทัดใหม่ */
 table.t td.nm { white-space: normal; overflow-wrap: anywhere; line-height: 1.15; }
